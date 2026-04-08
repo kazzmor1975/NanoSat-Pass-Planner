@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NanoSat Pass Planner</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Include satellite.js from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/satellite.js/4.1.3/satellite.min.js"></script>
+</head>
+<body>
+    <div id="loading" class="loading-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>NanoSat Pass Planner</h1>
+            <div>
+                <button id="toggle-time" class="settings-toggle">Czas: Lokalny</button>
+            </div>
+        </header>
+
+        <div id="error-container" class="alert alert-error hidden"></div>
+
+        <div class="grid grid-3">
+            <!-- TLE Input -->
+            <div class="card">
+                <h2>1. Dane satelity</h2>
+                <div class="form-group">
+                    <label for="sat-query">Pobierz z CelesTrak (NORAD ID / Nazwa)</label>
+                    <div class="input-group">
+                        <input type="text" id="sat-query" class="form-control" placeholder="np. 25544 (ISS)">
+                        <button id="btn-fetch" class="btn btn-secondary">Pobierz</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="tle-input">lub wklej TLE ręcznie</label>
+                    <textarea id="tle-input" class="form-control" rows="3" placeholder="Linia 1&#10;Linia 2"></textarea>
+                </div>
+            </div>
+
+            <!-- Ground Station -->
+            <div class="card">
+                <h2>2. Stacja naziemna</h2>
+                <div class="form-group">
+                    <label for="gs-preset">Gotowe stacje (przykłady)</label>
+                    <select id="gs-preset" class="form-control">
+                        <option value="custom">Własna...</option>
+                        <option value="warsaw" data-lat="52.2297" data-lon="21.0122" data-alt="100">Warszawa (Klub SP5)</option>
+                        <option value="krakow" data-lat="50.0614" data-lon="19.9366" data-alt="220">Kraków (AGH)</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gs-lat">Szer. geogr. (°)</label>
+                        <input type="number" id="gs-lat" class="form-control" step="0.0001">
+                    </div>
+                    <div class="form-group">
+                        <label for="gs-lon">Dł. geogr. (°)</label>
+                        <input type="number" id="gs-lon" class="form-control" step="0.0001">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gs-alt">Wys. n.p.m. (m)</label>
+                        <input type="number" id="gs-alt" class="form-control" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="gs-min-el">Min. Elewacja (°)</label>
+                        <input type="number" id="gs-min-el" class="form-control" value="5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calculation -->
+            <div class="card">
+                <h2>3. Planowanie</h2>
+                <div class="form-group">
+                    <label for="time-range">Zakres czasu</label>
+                    <select id="time-range" class="form-control">
+                        <option value="24">Najbliższe 24 godziny</option>
+                        <option value="48">Najbliższe 48 godzin</option>
+                        <option value="168">Najbliższe 7 dni</option>
+                    </select>
+                </div>
+                <div style="margin-top: 24px;">
+                    <button id="btn-calculate" class="btn btn-primary" style="width: 100%;">Oblicz przeloty</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-main" style="margin-top: 20px;">
+            <!-- Left col: Dashboard & Table -->
+            <div class="card">
+                <h2>Wyniki: Podsumowanie</h2>
+                <div class="summary-stats">
+                    <div class="stat-box">
+                        <span class="label">Wszystkie passy</span>
+                        <span class="value" id="stat-total">-</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="label">Najlepszy pass (Max El)</span>
+                        <span class="value" id="stat-best-el">-</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="label">Najbliższe okno</span>
+                        <span class="value" id="stat-next">-</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="label">Zdatne do łączności</span>
+                        <span class="value" id="stat-usable">-</span>
+                    </div>
+                </div>
+
+                <div id="timeline-container"></div>
+
+                <h2 style="margin-top: 20px;">Lista okien komunikacyjnych</h2>
+                <div id="table-container">
+                    <div class="empty-state">Wprowadź dane i kliknij "Oblicz przeloty".</div>
+                </div>
+
+                <div style="margin-top: 16px; text-align: right;">
+                    <button id="btn-export-csv" class="btn btn-secondary" disabled>Eksportuj do CSV</button>
+                </div>
+            </div>
+
+            <!-- Right col: Pass details -->
+            <div class="card">
+                <h2>Szczegóły wybranego passa</h2>
+                <div id="pass-details-container">
+                    <div class="empty-state">Wybierz przelot z listy, aby zobaczyć szczegóły.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
